@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BlogSpace — Modern Editorial & Developer Blogging Platform</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Loading Overlay -->
+  <div id="global-loader" class="loader-overlay hidden">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Navigation Header -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="brand" data-view="home">
+        <span class="brand-dot"></span>
+        <span>BlogSpace</span>
+      </a>
+
+      <button type="button" id="mobile-menu-btn" class="hamburger-btn" aria-label="Toggle Menu">&#9776;</button>
+
+      <nav class="nav-menu" id="nav-menu">
+        <a href="#" class="nav-link active" data-view="home">Home</a>
+        <a href="#" class="nav-link" data-view="explore">Explore Blogs</a>
+        <a href="#" class="nav-link auth-only hidden" data-view="editor">Create Post</a>
+        <a href="#" class="nav-link auth-only hidden" data-view="my-blogs">My Blogs</a>
+        <a href="#" class="nav-link auth-only hidden" data-view="profile">Profile</a>
+
+        <div id="guest-nav" class="nav-auth">
+          <button type="button" class="btn btn-outline btn-sm" data-view="login">Sign In</button>
+          <button type="button" class="btn btn-primary btn-sm" data-view="register">Get Started</button>
+        </div>
+
+        <div id="user-nav" class="nav-auth hidden">
+          <span class="nav-user-pill" id="nav-user-name">Author</span>
+          <button type="button" id="logout-btn" class="btn btn-outline btn-sm">Logout</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main View Router Container -->
+  <main class="container main-wrap">
+
+    <!-- VIEW 1: HOME & HERO -->
+    <section id="view-home" class="view-section">
+      <div class="hero">
+        <span class="hero-tag">Open Publishing Platform</span>
+        <h1>Ideas, Engineering &amp; Stories Worth Reading.</h1>
+        <p>Write technical deep-dives, share design thinking, and engage in thoughtful discussions with a community of builders and readers.</p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" data-view="explore">Explore Blogs</button>
+          <button type="button" class="btn btn-outline" id="hero-write-btn">Start Writing</button>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2>Latest Articles</h2>
+        <button type="button" class="btn btn-outline btn-sm" data-view="explore">Browse All &rarr;</button>
+      </div>
+      <div id="home-posts-grid" class="posts-grid"></div>
+    </section>
+
+    <!-- VIEW 2: EXPLORE BLOGS (Search, Filter, Pagination) -->
+    <section id="view-explore" class="view-section hidden">
+      <div class="section-header">
+        <h2>Explore All Blogs</h2>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" id="search-input" placeholder="Search articles by title or keyword..." aria-label="Search articles" />
+        <select id="category-filter" aria-label="Filter by category">
+          <option value="All">All Categories</option>
+          <option value="Technology">Technology</option>
+          <option value="Programming">Programming</option>
+          <option value="Design">Design</option>
+          <option value="Career">Career</option>
+          <option value="Lifestyle">Lifestyle</option>
+          <option value="General">General</option>
+        </select>
+        <button type="button" id="clear-filters-btn" class="btn btn-outline btn-sm">Reset</button>
+      </div>
+
+      <div id="explore-posts-grid" class="posts-grid"></div>
+      <div id="explore-empty" class="empty-state hidden">
+        <h3>No matching articles found</h3>
+        <p>Try adjusting your search query or selecting a different category.</p>
+      </div>
+
+      <div class="load-more-wrap">
+        <button type="button" id="load-more-btn" class="btn btn-outline hidden">Load More Articles</button>
+      </div>
+    </section>
+
+    <!-- VIEW 3: BLOG DETAILS & COMMENTS -->
+    <section id="view-post-detail" class="view-section hidden">
+      <button type="button" class="btn btn-outline btn-sm mb-20" data-view="explore">&larr; Back to Feed</button>
+      <article id="article-container" class="article-card"></article>
+
+      <!-- Interactive Comments Section -->
+      <section id="comments-section" class="comments-box">
+        <h3>Discussion (<span id="comments-count">0</span>)</h3>
+
+        <!-- Add Comment Form (Authenticated) -->
+        <form id="comment-form" class="comment-form hidden">
+          <textarea id="comment-input" rows="3" maxlength="1000" placeholder="Share your thoughts on this article..." required></textarea>
+          <div class="comment-form-footer">
+            <button type="submit" class="btn btn-primary btn-sm">Post Comment</button>
+          </div>
+        </form>
+
+        <!-- Guest Prompt -->
+        <div id="comment-login-prompt" class="guest-comment-banner">
+          <span>Want to join the discussion?</span>
+          <button type="button" class="btn btn-outline btn-sm" data-view="login">Sign in to comment</button>
+        </div>
+
+        <div id="comments-list" class="comments-list"></div>
+      </section>
+    </section>
+
+    <!-- VIEW 4: CREATE / EDIT BLOG POST -->
+    <section id="view-editor" class="view-section hidden">
+      <div class="editor-header">
+        <h2 id="editor-heading">Write a New Article</h2>
+        <button type="button" id="toggle-preview-btn" class="btn btn-outline btn-sm">Toggle Live Preview</button>
+      </div>
+
+      <div class="editor-layout">
+        <form id="post-form" class="card editor-form">
+          <input type="hidden" id="edit-post-id" />
+
+          <div class="form-group">
+            <label for="post-title">Article Title *</label>
+            <input type="text" id="post-title" required maxlength="180" placeholder="Enter a compelling headline..." />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="post-category">Category *</label>
+              <select id="post-category">
+                <option value="Technology">Technology</option>
+                <option value="Programming">Programming</option>
+                <option value="Design">Design</option>
+                <option value="Career">Career</option>
+                <option value="Lifestyle">Lifestyle</option>
+                <option value="General">General</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="post-image">Featured Image URL (Optional)</label>
+              <input type="url" id="post-image" placeholder="https://images.unsplash.com/..." />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="post-excerpt">Short Excerpt (Optional)</label>
+            <textarea id="post-excerpt" rows="2" maxlength="320" placeholder="Brief summary displayed on article cards..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="post-content">Article Content *</label>
+            <textarea id="post-content" rows="12" required placeholder="Write your full article here. Use blank lines to separate paragraphs..."></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" id="cancel-edit-btn" class="btn btn-outline">Cancel</button>
+            <button type="submit" id="publish-post-btn" class="btn btn-primary">Publish Article</button>
+          </div>
+        </form>
+
+        <!-- Live Article Preview Panel -->
+        <aside id="editor-preview-pane" class="card preview-pane hidden">
+          <span class="badge">Live Preview</span>
+          <h2 id="preview-title" class="mt-12">Untitled Article</h2>
+          <p id="preview-excerpt" class="preview-excerpt"></p>
+          <div id="preview-body" class="article-body mt-16"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW 5: MY BLOGS -->
+    <section id="view-my-blogs" class="view-section hidden">
+      <div class="section-header">
+        <h2>My Published Blogs</h2>
+        <button type="button" class="btn btn-primary btn-sm" id="my-blogs-new-btn">+ Write New Post</button>
+      </div>
+      <div id="my-blogs-grid" class="posts-grid"></div>
+      <div id="my-blogs-empty" class="empty-state hidden">
+        <h3>You haven't published any articles yet</h3>
+        <p class="mb-20">Share your knowledge with the BlogSpace community.</p>
+        <button type="button" class="btn btn-primary" data-view="editor">Create Your First Post</button>
+      </div>
+    </section>
+
+    <!-- VIEW 6: USER PROFILE -->
+    <section id="view-profile" class="view-section hidden">
+      <div class="card profile-card">
+        <div class="profile-avatar" id="profile-avatar">U</div>
+        <div class="profile-details">
+          <h2 id="profile-name">User Name</h2>
+          <p id="profile-email">user@example.com</p>
+          <div class="profile-stats">
+            <div><span>Member Since:</span> <strong id="profile-joined">&mdash;</strong></div>
+            <div><span>Published Articles:</span> <strong id="profile-post-count">0</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="mt-24 mb-16">Articles by You</h3>
+      <div id="profile-posts-list" class="profile-posts-stack"></div>
+    </section>
+
+    <!-- VIEW 7: LOGIN & REGISTRATION -->
+    <section id="view-login" class="view-section hidden">
+      <div class="auth-card card">
+        <h2 id="auth-heading">Sign In to BlogSpace</h2>
+        <p class="auth-sub" id="auth-sub">Enter your credentials to publish and comment</p>
+
+        <form id="login-form" class="auth-form">
+          <div class="form-group">
+            <label for="login-email">Email Address</label>
+            <input type="email" id="login-email" required />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+          <p class="auth-switch">Don't have an account? <a href="#" id="switch-to-register">Create one</a></p>
+        </form>
+
+        <form id="register-form" class="auth-form hidden">
+          <div class="form-group">
+            <label for="reg-name">Full Name</label>
+            <input type="text" id="reg-name" required />
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Email Address</label>
+            <input type="email" id="reg-email" required />
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Password (min 6 chars)</label>
+            <input type="password" id="reg-password" required minlength="6" />
+          </div>
+          <div class="form-group">
+            <label for="reg-confirm">Confirm Password</label>
+            <input type="password" id="reg-confirm" required minlength="6" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Register Account</button>
+          <p class="auth-switch">Already have an account? <a href="#" id="switch-to-login">Sign in</a></p>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>&copy; <span id="footer-year"></span> BlogSpace Publishing Platform.</div>
+      <div class="footer-links">
+        <a href="#" data-view="home">Home</a>
+        <a href="#" data-view="explore">Explore</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modular Frontend Scripts -->
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/comments.js"></script>
+  <script src="/js/posts.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
